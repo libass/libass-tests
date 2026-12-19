@@ -1,0 +1,7 @@
+Font names are matched case-insensitively, including non-ASCII letters.
+
+non-ascii.ass asks for "FRIGG CAFÉ" and the font's family name is
+"Frigg Café". If É and é aren't treated as the same letter, no font
+is selected and nothing is rendered.
+
+See https://github.com/libass/libass/pull/1004
