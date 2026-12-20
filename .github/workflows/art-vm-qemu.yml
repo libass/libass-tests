@@ -68,9 +68,13 @@ jobs:
       ASAN_OPTIONS: ${{ matrix.ASAN_OPTIONS }}
       AUTOCONF_VERSION: ${{ matrix.AUTOCONF_VERSION }}
       AUTOMAKE_VERSION: ${{ matrix.AUTOMAKE_VERSION }}
+    defaults:
+      run:
+        shell: cpa.sh {0}
 
     steps:
       - name: Checkout Git Repos
+        shell: bash
         env:
           LIBASS_REPO: ${{ github.event.inputs.libass_repo }}
           LIBASS_REF: ${{ github.event.inputs.libass_ref }}
@@ -108,16 +112,18 @@ jobs:
           echo "Using testsuite from commit:"
           git log -1 --format=%H
 
-      - name: Install Packages
+      - name: Start VM
         uses: cross-platform-actions/action@v1.2.0
         with:
           operating_system: ${{ matrix.os_image }}
           version: ${{ matrix.os_version }}
-          # env vars not really needed here, but must match across all steps
+          # Forward these variables to all cpa.sh steps.
           environment_variables: ASAN_OPTIONS AUTOCONF_VERSION AUTOMAKE_VERSION
-          shutdown_vm: false
           sync_files: false
-          run: |
+
+      - name: Install Packages
+        shell: cpa.sh {0} --sync-files none
+        run: |
             # Install Packages
             case "${{ matrix.os_image }}" in
               netbsd)
@@ -163,14 +169,7 @@ jobs:
             esac
 
       - name: Build libass
-        uses: cross-platform-actions/action@v1.2.0
-        with:
-          operating_system: ${{ matrix.os_image }}
-          version: ${{ matrix.os_version }}
-          environment_variables: ASAN_OPTIONS AUTOCONF_VERSION AUTOMAKE_VERSION
-          shutdown_vm: false
-          sync_files: true
-          run: |
+        run: |
             cd libass
             ./autogen.sh
             ./configure CC="${{ matrix.CC }}" ${{ matrix.confflags }} --enable-fuzz --enable-compare
@@ -178,14 +177,7 @@ jobs:
             cd ..
 
       - name: Run Tests
-        uses: cross-platform-actions/action@v1.2.0
-        with:
-          operating_system: ${{ matrix.os_image }}
-          version: ${{ matrix.os_version }}
-          environment_variables: ASAN_OPTIONS AUTOCONF_VERSION AUTOMAKE_VERSION
-          shutdown_vm: false
-          sync_files: true
-          run: |
+        run: |
             cd libass
             ART_REG_SKIP="${{ matrix.ART_REG_SKIP }}" \
             make ART_SAMPLES="../libass-tests" check \
