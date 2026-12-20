@@ -7,3 +7,9 @@ Some karaoke samples from old issues:
     Between 0.14 and 0.15 the \kf event starts filling the text _before_ the
     preceeding \k event finished.
 
+ko:
+    Unhighlighted \ko used to leave the (blurred) outline in the shadow
+    (#733), while VSFilter drops the outline and leaves fill and shadow
+    unblurred. Covers \ko before and after highlight with border/shadow,
+    \blur/\be vs \bord0, BorderStyle=3, \1a&HFF&, and combining marks.
+
