@@ -182,14 +182,3 @@ jobs:
             ART_REG_SKIP="${{ matrix.ART_REG_SKIP }}" \
             make ART_SAMPLES="../libass-tests" check \
             || (cat ./test-suite.log; exit 1)
-
-      - name: Shutdown VM
-        if: always()
-        uses: cross-platform-actions/action@v1.2.0
-        with:
-          operating_system: ${{ matrix.os_image }}
-          version: ${{ matrix.os_version }}
-          environment_variables: ASAN_OPTIONS AUTOCONF_VERSION AUTOMAKE_VERSION
-          shutdown_vm: true
-          sync_files: false
-          run: echo 'Byebye ^^)/"'
