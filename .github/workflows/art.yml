@@ -51,10 +51,24 @@ jobs:
       - name: Prepare System
         run: |
           sudo apt-get update
+          qemu_packages=()
+          case "${{ matrix.arch }}" in
+            amd64|i386|arm64)
+              : ;;
+            *)
+              # Some Ubuntu images ship the static binaries and binfmt handlers separately.
+              if apt-cache --no-all-versions show qemu-user-static 2>/dev/null \
+                   | grep -x 'Package: qemu-user-static' >/dev/null ; then
+                qemu_packages=(qemu-user-static)
+              else
+                qemu_packages=(qemu-user qemu-user-binfmt)
+              fi
+              ;;
+          esac
           sudo apt-get install -y \
                 debian-keyring debian-archive-keyring debian-ports-archive-keyring \
-                debootstrap qemu-user-static zstd \
-                git ca-certificates
+                debootstrap zstd \
+                git ca-certificates "${qemu_packages[@]}"
           sudo mkdir -p /var/chroot/imgs
           sudo chmod -R 777 /var/chroot
           luser="$(whoami)"
@@ -74,14 +88,6 @@ jobs:
             *) qarch="${{ matrix.arch }}" ;;
           esac
 
-          # Make sure we have an qemu layer available
-          if [ x"$qarch" != xi386  ] && [ x"$qarch" != xx86_64 ] \
-             && [ ! -x "/usr/bin/qemu-${qarch}-static" ]
-          then
-            echo "Arch '${{ matrix.arch }}/${qarch}' not supported!"
-            exit 1
-          fi
-
           # Set prefixes as needed
           outer_prefix=""
           inner_prefix=""
@@ -93,6 +99,13 @@ jobs:
               ;;
             *)
               inner_prefix="/usr/bin/qemu-${qarch}-static"
+              if [ ! -x "$inner_prefix" ] ; then
+                inner_prefix="/usr/bin/qemu-${qarch}"
+              fi
+              if [ ! -x "$inner_prefix" ] ; then
+                echo "Arch '${{ matrix.arch }}/${qarch}' not supported!"
+                exit 1
+              fi
               ;;
           esac
 
