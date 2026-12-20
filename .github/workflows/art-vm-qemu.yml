@@ -124,61 +124,61 @@ jobs:
       - name: Install Packages
         shell: cpa.sh {0} --sync-files none
         run: |
-            # Install Packages
-            case "${{ matrix.os_image }}" in
-              netbsd)
-                # We'll use the base system's version of gcc
-                sudo pkgin -y install \
-                    mozilla-rootcerts-openssl git nasm \
-                    autoconf automake libtool-base pkg-config \
-                    freetype fribidi harfbuzz fontconfig png
-                ;;
-              freebsd)
-                # Using system compiler
-                sudo pkg -o ASSUME_ALWAYS_YES=yes install \
-                  git nasm ca_root_nss \
-                  autoconf automake libtool pkgconf \
-                  freetype2 fribidi harfbuzz fontconfig png
-                ;;
-              openbsd)
-                # while OpenBSD natively uses doas,
-                # cross-platform-action only preconfigured sudo.
-                # Using system-provided: compiler, fontconfig, freetype
-                sudo pkg_add \
-                  git nasm libtool pkgconf \
-                  autoconf-"$AUTOCONF_VERSION"p0 \
-                  automake-"$AUTOMAKE_VERSION".1 \
-                  fribidi harfbuzz libunibreak png
-                ;;
-              openindiana/*)
-                pfexec pkg install --no-backup-be \
-                    crypto/ca-certificates \
-                    developer/versioning/git \
-                    developer/gcc-10 \
-                    developer/assembler/nasm \
-                    developer/build/autoconf \
-                    developer/build/automake \
-                    developer/build/libtool \
-                    developer/build/pkg-config \
-                    system/library/freetype-2 \
-                    library/fribidi \
-                    library/c++/harfbuzz \
-                    system/library/fontconfig \
-                    image/library/libpng
-                ;;
-            esac
+          # Install Packages
+          case "${{ matrix.os_image }}" in
+            netbsd)
+              # We'll use the base system's version of gcc
+              sudo pkgin -y install \
+                  mozilla-rootcerts-openssl git nasm \
+                  autoconf automake libtool-base pkg-config \
+                  freetype fribidi harfbuzz fontconfig png
+              ;;
+            freebsd)
+              # Using system compiler
+              sudo pkg -o ASSUME_ALWAYS_YES=yes install \
+                git nasm ca_root_nss \
+                autoconf automake libtool pkgconf \
+                freetype2 fribidi harfbuzz fontconfig png
+              ;;
+            openbsd)
+              # while OpenBSD natively uses doas,
+              # cross-platform-action only preconfigured sudo.
+              # Using system-provided: compiler, fontconfig, freetype
+              sudo pkg_add \
+                git nasm libtool pkgconf \
+                autoconf-"$AUTOCONF_VERSION"p0 \
+                automake-"$AUTOMAKE_VERSION".1 \
+                fribidi harfbuzz libunibreak png
+              ;;
+            openindiana/*)
+              pfexec pkg install --no-backup-be \
+                  crypto/ca-certificates \
+                  developer/versioning/git \
+                  developer/gcc-10 \
+                  developer/assembler/nasm \
+                  developer/build/autoconf \
+                  developer/build/automake \
+                  developer/build/libtool \
+                  developer/build/pkg-config \
+                  system/library/freetype-2 \
+                  library/fribidi \
+                  library/c++/harfbuzz \
+                  system/library/fontconfig \
+                  image/library/libpng
+              ;;
+          esac
 
       - name: Build libass
         run: |
-            cd libass
-            ./autogen.sh
-            ./configure CC="${{ matrix.CC }}" ${{ matrix.confflags }} --enable-fuzz --enable-compare
-            make -j 2
-            cd ..
+          cd libass
+          ./autogen.sh
+          ./configure CC="${{ matrix.CC }}" ${{ matrix.confflags }} --enable-fuzz --enable-compare
+          make -j 2
+          cd ..
 
       - name: Run Tests
         run: |
-            cd libass
-            ART_REG_SKIP="${{ matrix.ART_REG_SKIP }}" \
-            make ART_SAMPLES="../libass-tests" check \
-            || (cat ./test-suite.log; exit 1)
+          cd libass
+          ART_REG_SKIP="${{ matrix.ART_REG_SKIP }}" \
+          make ART_SAMPLES="../libass-tests" check \
+          || (cat ./test-suite.log; exit 1)
